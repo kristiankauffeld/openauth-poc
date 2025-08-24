@@ -12,9 +12,11 @@
 		"cf-typegen": "wrangler types"
 	},
 	"dependencies": {
+		"@openauthjs/openauth": "^0.4.3",
 		"hono": "^4.9.4",
 		"react": "^19.1.1",
-		"react-dom": "^19.1.1"
+		"react-dom": "^19.1.1",
+		"valibot": "^1.1.0"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "^1.11.7",

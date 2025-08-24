@@ -1,42 +1,46 @@
 import { useState } from "react";
+import { useAuth } from "./hooks/useAuth";
 
 function App() {
-  const [count, setCount] = useState(0);
-  const [name, setName] = useState("unknown");
+  const auth = useAuth();
+  const [status, setStatus] = useState("");
 
-  return (
-    <>
-      <h1>Vite + React + Cloudflare</h1>
+  async function callApi() {
+    const res = await fetch("/api/", {
+      headers: {
+        Authorization: `Bearer ${await auth.getToken()}`,
+      },
+    });
+    setStatus(res.ok ? "success" : "error");
+  }
 
-      <button
-        onClick={() => setCount((count) => count + 1)}
-        aria-label="increment"
-      >
-        count is {count}
-      </button>
-      <p>
-        Edit <code>src/App.tsx</code> and save to test HMR
-      </p>
+  function renderLoadingState() {
+    return <div>Loading...</div>;
+  }
 
-      <button
-        onClick={() => {
-          fetch("/api/")
-            .then((res) => res.json() as Promise<{ name: string }>)
-            .then((data) => setName(data.name));
-        }}
-        aria-label="get name"
-      >
-        Name from API is: {name}
-      </button>
-      <p>
-        Edit <code>worker/index.ts</code> to change the name
-      </p>
+  function renderLoggedOutState() {
+    return (
+      <>
+        <button onClick={auth.login}>Login with OAuth</button>
+      </>
+    );
+  }
 
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  );
+  function renderLoggedInState() {
+    return (
+      <div>
+        <p>
+          <span>Logged in</span>
+          {auth.userId && <span> as {auth.userId}</span>}
+        </p>
+        {status !== "" && <p>API call: {status}</p>}
+        <button onClick={callApi}>Call API</button>
+        <button onClick={auth.logout}>Logout</button>
+      </div>
+    );
+  }
+  if (!auth.loaded) return renderLoadingState();
+  return auth.loggedIn ? renderLoggedInState() : renderLoggedOutState();
 }
 
 export default App;
